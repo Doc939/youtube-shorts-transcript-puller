@@ -1,8 +1,12 @@
 # YouTube Shorts Transcript Puller
 
-Paste a YouTube Shorts (or normal video) link and get the full transcript as plain text.
+Get the transcript of a YouTube Short (or any video) with one click – copy it or save it as TXT.
 
-**Live:** https://youtube-shorts-transcript-puller.vercel.app
+## Chrome extension (main product)
+The folder [`extension/`](extension/) contains a Manifest V3 Chrome extension: a **📝 Transkript** button on Shorts pages opens a panel with the transcript, language choice, timestamps, copy and TXT download. It reads the captions the YouTube player itself loads – no server, no account, no tracking. Details and install steps: [extension/README.md](extension/README.md).
+
+## Web app (legacy)
+**Live:** https://youtube-shorts-transcript-puller.vercel.app – currently **not working** (checked 2026-12-06: the `youtube-transcript` package fails, and YouTube blocks transcript requests from server IPs). Kept for reference; use the extension instead.
 
 ## How it works
 1. The page sends the URL to the API route `app/api/transcript/route.js`.
@@ -11,7 +15,7 @@ Paste a YouTube Shorts (or normal video) link and get the full transcript as pla
 
 Only works for videos that have captions (auto-generated captions count).
 
-## Run locally
+## Run the web app locally
 ```bash
 git clone https://github.com/Doc939/youtube-shorts-transcript-puller.git
 cd youtube-shorts-transcript-puller
@@ -21,7 +25,8 @@ npm run dev
 Then open http://localhost:3000.
 
 ## Tech
-Next.js 14 (App Router) · React 18 · Tailwind CSS · youtube-transcript
+Extension: Manifest V3 · plain JavaScript · Shadow DOM.  
+Web app: Next.js 14 (App Router) · React 18 · Tailwind CSS · youtube-transcript
 
 ## License
 MIT – see [LICENSE](LICENSE).
