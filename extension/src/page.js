@@ -57,20 +57,47 @@
     return t.name?.simpleText || (t.name?.runs || []).map(r => r.text).join('') || t.languageCode;
   }
 
-  function captionInfo(player) {
-    const c = player.getPlayerResponse?.()?.captions?.playerCaptionsTracklistRenderer;
-    const tracks = (c?.captionTracks || []).map(t => ({ languageCode: t.languageCode, kind: t.kind || '', name: trackName(t) }));
-    // The original audio track lists its matching caption track first.
-    const audio = c?.audioTracks?.[c?.defaultAudioTrackIndex || 0];
-    const originalIndex = audio?.captionTrackIndices?.[0];
-    return { tracks, original: tracks[originalIndex] || null };
+  const baseLang = code => code.split(/[-.]/)[0]; // 'en-US' / 'en-US.4' -> 'en'
+
+  // Videos with AI dubbing have one audio track per language (and automatic captions for each),
+  // listed alphabetically; YouTube may even play a dub in the viewer's language.
+  // Their original audio track is the one not marked as auto-dubbed.
+  // Returns its language, or null for videos without dubs.
+  function dubbedOriginalLanguage(response) {
+    const audio = (response?.streamingData?.adaptiveFormats || []).map(f => f.audioTrack).filter(Boolean);
+    if (!audio.some(a => a.isAutoDubbed)) return null;
+    const id = audio.find(a => !a.isAutoDubbed)?.id; // e.g. 'en-US.4'
+    return id ? baseLang(id) : null;
   }
 
-  function pickDefault(tracks, original) {
-    const base = original || tracks.find(t => t.kind === 'asr') || tracks[0];
-    const lang = base.languageCode.split('-')[0];
-    // Prefer hand-made captions over automatic ones in the same language.
-    return tracks.find(t => !t.kind && t.languageCode.split('-')[0] === lang) || base;
+  function captionInfo(player) {
+    const response = player.getPlayerResponse?.();
+    const c = response?.captions?.playerCaptionsTracklistRenderer;
+    const tracks = (c?.captionTracks || []).map(t => ({ languageCode: t.languageCode, kind: t.kind || '', name: trackName(t) }));
+    // The track YouTube itself would show first. It often follows the viewer's language, not the video's.
+    const audio = c?.audioTracks?.[c?.defaultAudioTrackIndex || 0];
+    const recommended = tracks[audio?.defaultCaptionTrackIndex ?? audio?.captionTrackIndices?.[0]] || null;
+    return { tracks, lang: dubbedOriginalLanguage(response), recommended };
+  }
+
+  // Language spoken in a video without dubs: its one automatic track is made from the audio.
+  // Exception: hand-made captions exist, but none in that language. Then the automatic detection
+  // was probably wrong (e.g. a music-only video), so trust YouTube's recommended track.
+  function spokenLanguage(tracks, recommended) {
+    const asr = tracks.filter(t => t.kind === 'asr');
+    const manual = tracks.filter(t => !t.kind);
+    if (asr.length === 1) {
+      const lang = baseLang(asr[0].languageCode);
+      if (!manual.length || manual.some(t => baseLang(t.languageCode) === lang)) return lang;
+    }
+    return baseLang((recommended || tracks[0]).languageCode);
+  }
+
+  // Default track: the original language, hand-made captions before automatic ones.
+  function pickDefault(tracks, lang, recommended) {
+    const wantedLang = lang || spokenLanguage(tracks, recommended);
+    const same = tracks.filter(t => baseLang(t.languageCode) === wantedLang);
+    return same.find(t => !t.kind) || same[0] || recommended || tracks[0];
   }
 
   function requestCaptions(player, track) {
@@ -119,9 +146,9 @@
     }
     // Never fall back to a player that still shows the previous video.
     if (!ready(player)) throw new Error('playerNotReady');
-    const { tracks, original } = captionInfo(player);
+    const { tracks, lang, recommended } = captionInfo(player);
     if (!tracks.length) throw new Error('noCaptions');
-    const track = (wanted && tracks.find(t => t.languageCode === wanted.languageCode && t.kind === (wanted.kind || ''))) || pickDefault(tracks, original);
+    const track = (wanted && tracks.find(t => t.languageCode === wanted.languageCode && t.kind === (wanted.kind || ''))) || pickDefault(tracks, lang, recommended);
 
     let data = findCaptured(videoId, track);
     if (!data) {

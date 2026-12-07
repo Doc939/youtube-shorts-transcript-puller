@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- Source of the Chrome Web Store promo tiles. Render: open with ?w=440&h=280 (small tile) or ?w=1400&h=560 (marquee)
+     and take a screenshot at exactly that size (see store/README.md). -->
+<html><head><meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: var(--w); height: var(--h); overflow: hidden; }
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #fff; background:
+    radial-gradient(circle at 78% 30%, rgba(224,27,36,.38), transparent 55%),
+    radial-gradient(circle at 10% 110%, rgba(62,166,255,.18), transparent 50%), #0f0f0f;
+    display: flex; align-items: center; padding: 0 calc(var(--h) * .11); gap: calc(var(--h) * .08); }
+  .text { flex: 1; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: calc(var(--h) * .035); font-weight: 600;
+    font-size: calc(var(--h) * .06); color: #ddd; margin-bottom: calc(var(--h) * .06); }
+  .brand svg { width: calc(var(--h) * .1); height: calc(var(--h) * .1); }
+  h1 { font-size: calc(var(--h) * var(--hs, .135)); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: #ff4d55; }
+  p { margin-top: calc(var(--h) * .05); font-size: calc(var(--h) * .058); color: #bbb; }
+  /* stylised phone with transcript */
+  .phone { flex: none; width: calc(var(--h) * .5); height: calc(var(--h) * .82); border-radius: calc(var(--h) * .06);
+    background: linear-gradient(160deg, #a5c8ff, #c9b8ff 55%, #f3c1d6); position: relative; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+  .panel { position: absolute; left: 34%; top: 14%; width: 100%; background: rgba(33,33,33,.97); border-radius: calc(var(--h) * .035);
+    padding: calc(var(--h) * .04); box-shadow: 0 14px 40px rgba(0,0,0,.55); }
+  .row { display: flex; gap: calc(var(--h) * .025); align-items: center; margin: calc(var(--h) * .028) 0; }
+  .t { flex: none; width: calc(var(--h) * .085); height: calc(var(--h) * .042); border-radius: 4px; background: rgba(62,166,255,.25); }
+  .l { height: calc(var(--h) * .022); border-radius: 3px; background: #888; }
+  .row.on { background: rgba(62,166,255,.16); border-radius: 6px; margin-left: -4px; margin-right: -4px; padding: 0 4px; }
+  .row.on .l { background: #fff; }
+  .small .phone { width: calc(var(--h) * .4); margin-right: calc(var(--h) * .12); }
+  .small p { font-size: calc(var(--h) * .052); }
+  .btn { margin-top: calc(var(--h) * .04); height: calc(var(--h) * .07); border-radius: 99px; background: #f1f1f1; }
+</style></head>
+<body>
+  <div class="text">
+    <div class="brand">
+      <svg viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="5.5" fill="#e01b24"/><rect x="6.5" y="7" width="11" height="2.2" rx="1.1" fill="#fff"/><rect x="6.5" y="10.9" width="11" height="2.2" rx="1.1" fill="#fff"/><rect x="6.5" y="14.8" width="7.5" height="2.2" rx="1.1" fill="#fff"/></svg>
+      Shorts Transcript Puller
+    </div>
+    <h1>Transcripts for <em>YouTube Shorts</em></h1>
+    <p>One click. Copy it or save as TXT.</p>
+  </div>
+  <div class="phone">
+    <div class="panel">
+      <div class="row"><span class="t"></span><span class="l" style="width:80%"></span></div>
+      <div class="row"><span class="t"></span><span class="l" style="width:62%"></span></div>
+      <div class="row on"><span class="t"></span><span class="l" style="width:74%"></span></div>
+      <div class="row"><span class="t"></span><span class="l" style="width:55%"></span></div>
+      <div class="row"><span class="t"></span><span class="l" style="width:68%"></span></div>
+      <div class="btn"></div>
+    </div>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    document.documentElement.style.setProperty('--w', (q.get('w') || 440) + 'px');
+    document.documentElement.style.setProperty('--h', (q.get('h') || 280) + 'px');
+    // Small tile: less room, so a smaller headline and a slimmer phone.
+    if ((q.get('w') || 440) < 800) { document.documentElement.style.setProperty('--hs', '.112'); document.body.classList.add('small'); }
+  </script>
+</body></html>

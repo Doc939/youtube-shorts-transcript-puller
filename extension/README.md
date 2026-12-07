@@ -1,35 +1,37 @@
-# Shorts Transcript Puller – Chrome-Erweiterung
+# Shorts Transcript Puller – extension
 
-Zeigt das Transkript eines YouTube Shorts (oder normalen Videos) mit einem Klick an. Du kannst es kopieren oder als TXT speichern.
+Manifest V3 Chrome extension. Overview, screenshots and design notes: [main README](../README.md).
 
-## Funktionen
-- Auf Shorts-Seiten ist das Panel **standardmäßig aufgeklappt**. Klappst du es mit × ein, bleibt es in diesem Tab eingeklappt, bis du es über den Button **Transkript** (mit Logo, unten rechts) wieder öffnest. Auf normalen Videos öffnest du es über das Erweiterungs-Icon.
-- Das Transkript erscheint als Liste mit **Zeitstempeln** (standardmäßig an, Schalter merkt sich deine Wahl). Ein Klick auf einen Zeitstempel springt im Video an diese Stelle. Die gerade gesprochene Zeile wird hervorgehoben und bleibt im Blick.
-- Standardmäßig wird die **Originalsprache** gewählt (handgemachte Untertitel vor automatischen). Weitere Sprachen findest du im Auswahlfeld.
-- **Kopier-Symbol** oben im Kopf (mit Häkchen als Bestätigung) und **Als TXT speichern** (mit Titel, Link und Sprache im Dateikopf). Beides übernimmt die Zeitstempel-Einstellung.
-- Wechselst du zum nächsten Short, lädt das offene Panel automatisch das neue Transkript.
-- Hell/Dunkel folgt dem YouTube-Design.
-- Oberfläche auf **Deutsch oder Englisch**, je nach Browsersprache (Texte in `_locales/`).
+## Behaviour
+- On Shorts pages the panel is **open by default**. Collapse it with × and it stays collapsed in this tab until you
+  reopen it with the **Transcript** button (bottom right). On regular videos, open it with the toolbar icon.
+- Transcript as a list with **timestamps** (on by default, the switch remembers your choice). Click a timestamp to jump
+  there. The spoken line is highlighted and kept in view unless you scrolled away.
+- **Original language** by default (hand-made captions before auto-generated ones). Other languages in the dropdown.
+- **Copy** icon in the header (check mark as confirmation) and **Save as TXT** (title, link and language in the file
+  header). Both follow the timestamp setting.
+- Swipe to the next Short and an open panel loads the new transcript.
+- Light/dark follows YouTube. UI language follows the browser (English, German).
 
-## Installieren (ohne Chrome Web Store)
-1. `chrome://extensions` öffnen → oben rechts **Entwicklermodus** einschalten.
-2. **Entpackte Erweiterung laden** → den Ordner `extension` wählen.
-3. Bereits offene YouTube-Tabs einmal neu laden.
+## Install from source
+1. Open `chrome://extensions` → turn on **Developer mode** (top right).
+2. **Load unpacked** → pick this `extension` folder.
+3. Reload YouTube tabs that were already open.
 
-## So funktioniert es
-- `src/page.js` läuft im Seitenkontext (`world: MAIN`, ab `document_start`). Es liest die Untertitel mit, die der **YouTube-Player selbst lädt**. Fehlen sie noch, schaltet es die Untertitel über die offizielle Player-API kurz ein und danach wieder in den vorherigen Zustand.
-- Die Erweiterung sendet **keine eigenen Anfragen** an YouTube oder an andere Server. Sie braucht keinen Server, kein Konto und keine Berechtigungen außer dem Zugriff auf youtube.com.
-- `src/content.js` zeichnet Button und Panel (Shadow DOM, ohne `innerHTML`, weil YouTube Trusted Types erzwingt) und spricht über `postMessage` mit `page.js`.
-- `src/background.js` öffnet und schließt das Panel bei einem Klick auf das Icon.
+## Files
+| File | Role |
+|---|---|
+| `src/page.js` | Runs in the page (`world: MAIN`, `document_start`). Reads the caption responses the YouTube player loads; if needed switches captions on via the player API and restores the previous state. Picks the default track. |
+| `src/content.js` | Draws button and panel (Shadow DOM, no `innerHTML` because of Trusted Types), talks to `page.js` via `postMessage`, translates texts with `chrome.i18n`. |
+| `src/background.js` | Toolbar icon: opens/closes the panel. |
+| `_locales/en`, `_locales/de` | All UI texts. English is the fallback for every other browser language. |
+| `tools/make-icons.cjs` | Regenerates `icons/*.png` (`node extension/tools/make-icons.cjs`). |
 
-Warum keine Web-API: YouTube blockiert Transkript-Abrufe von Server-IPs (z. B. Vercel). Auch die interne Transkript-Schnittstelle verlangt inzwischen einen Sicherheitsnachweis. Im Browser des Nutzers mitzulesen ist der stabile Weg.
+No API permissions; host access to `youtube.com` only. No own network requests.
 
-## Grenzen
-- Videos ohne Untertitel (auch ohne automatische) haben kein Transkript → das Panel zeigt einen Hinweis.
-- Wenn YouTube die Player-API ändert, muss `src/page.js` angepasst werden.
+## Limits
+- Videos without any captions (not even auto-generated) have no transcript – the panel says so.
+- If YouTube changes its player API, `src/page.js` must be adapted.
 
-## Für den Chrome Web Store packen
-```powershell
-Compress-Archive -Path extension\manifest.json, extension\_locales, extension\src, extension\icons -DestinationPath shorts-transcript-puller.zip -Force
-```
-Icons neu erzeugen: `node extension/tools/make-icons.cjs`. Datenschutzhinweis: [PRIVACY.md](PRIVACY.md).
+## Package for the Chrome Web Store
+See [store/README.md](../store/README.md). Privacy policy: [PRIVACY.md](PRIVACY.md).

@@ -1,6 +1,6 @@
 {
   "extName": { "message": "Shorts Transcript Puller" },
-  "extDescription": { "message": "Transkript eines YouTube Shorts oder Videos mit einem Klick anzeigen, kopieren oder als TXT speichern." },
+  "extDescription": { "message": "Transkripte für YouTube Shorts und Videos mit einem Klick: mitlesen, Sprache wechseln, kopieren oder als TXT speichern." },
   "actionTitle": { "message": "Transkript anzeigen" },
   "onlyYoutube": { "message": "Funktioniert nur auf youtube.com – öffne ein Video oder einen Short." },
   "reloadPage": { "message": "Bitte die YouTube-Seite einmal neu laden." },
