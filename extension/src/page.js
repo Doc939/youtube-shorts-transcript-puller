@@ -115,7 +115,8 @@
       await new Promise(r => setTimeout(r, 400));
       player = findPlayer(videoId);
     }
-    if (!player) throw new Error('Der YouTube-Player ist noch nicht bereit. Bitte kurz warten und erneut versuchen.');
+    // Never fall back to a player that still shows the previous video.
+    if (!ready(player)) throw new Error('Der YouTube-Player ist noch nicht bereit. Bitte kurz warten und erneut versuchen.');
     const { tracks, original } = captionInfo(player);
     if (!tracks.length) throw new Error('Dieses Video hat keine Untertitel – daher gibt es kein Transkript.');
     const track = (wanted && tracks.find(t => t.languageCode === wanted.languageCode && t.kind === (wanted.kind || ''))) || pickDefault(tracks, original);

@@ -18,7 +18,8 @@
     return new Promise((resolve, reject) => {
       pending.set(id, { resolve, reject });
       window.postMessage({ __ytsp: 'request', id, track }, location.origin);
-      setTimeout(() => { if (pending.delete(id)) reject(new Error('Keine Antwort von der Seite. Bitte Seite neu laden.')); }, 15000);
+      // page.js may wait up to ~19 s (player 8 s + captions 5 s + 6 s): give it room.
+      setTimeout(() => { if (pending.delete(id)) reject(new Error('Keine Antwort von der Seite. Bitte Seite neu laden.')); }, 25000);
     });
   }
 
@@ -168,8 +169,10 @@
   const $ = s => root.querySelector(s);
   const fab = $('.fab'), panel = $('.panel'), title = $('.title'), meta = $('.meta'), select = $('select'), ts = $('.ts');
   const list = $('.list'), copyBtn = $('.copy'), saveBtn = $('.save');
-  let last = null;
-  let rows = [];
+  let last = null;          // current transcript result from page.js
+  let rows = [];            // one DOM row per segment
+  let activeIndex = -1;     // row of the line being spoken
+  let lastUserScroll = 0;   // time of the last manual scroll in the list
 
   // Timestamps on by default; the choice is remembered on youtube.com.
   const TS_KEY = 'ytsp-timestamps';
@@ -220,7 +223,6 @@
     const v = currentVideo();
     if (v) { v.currentTime = t; v.play?.().catch(() => {}); }
   }
-  let activeIndex = -1;
   function syncActive(jump) {
     if (!last || panel.hidden || !rows.length) return;
     const v = currentVideo();
@@ -240,7 +242,6 @@
       if (Date.now() - lastUserScroll > 2500 || jump) list.scrollTop = Math.max(0, top - list.clientHeight / 3);
     }
   }
-  let lastUserScroll = 0;
   list.addEventListener('wheel', () => { lastUserScroll = Date.now(); }, { passive: true });
   list.addEventListener('touchmove', () => { lastUserScroll = Date.now(); }, { passive: true });
   setInterval(() => syncActive(false), 400);
