@@ -6,6 +6,7 @@ Everything needed for the Chrome Web Store listing.
 |---|---|
 | [LISTING.md](LISTING.md) | Texts for the dashboard (EN + DE), privacy answers, permission justification |
 | `screenshots/en/1-5*.png`, `screenshots/de/1-5*.png` | Screenshots, 1280×800, per language |
+| `promo/store-icon-128.png` | Store icon, 128×128 (96×96 artwork + 16 px transparent padding); source `promo/store-icon.html` |
 | `promo/small-promo-tile-440x280.png` | Small promo tile (required) |
 | `promo/marquee-1400x560.png` | Marquee image (optional, only used if the store features the extension) |
 | `promo/promo-tile.html` | Source of both promo images |
