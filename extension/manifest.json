@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "Shorts Transcript Puller",
+  "name": "__MSG_extName__",
+  "default_locale": "en",
   "version": "1.0.0",
-  "description": "Transkript eines YouTube Shorts oder Videos mit einem Klick anzeigen, kopieren oder als TXT speichern.",
+  "description": "__MSG_extDescription__",
   "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
   "action": {
-    "default_title": "Transkript anzeigen",
+    "default_title": "__MSG_actionTitle__",
     "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
   },
   "background": { "service_worker": "src/background.js" },

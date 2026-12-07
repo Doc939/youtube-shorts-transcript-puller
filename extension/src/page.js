@@ -2,6 +2,8 @@
 // It never sends its own requests to YouTube: it only reads the caption
 // responses that the YouTube player itself loads, and uses the official
 // player API to switch captions on when the user asks for a transcript.
+// Errors are thrown as short codes (e.g. 'noCaptions'): content.js translates them,
+// because chrome.i18n is not available in the page world.
 (() => {
   if (window.__ytspInstalled) return;
   window.__ytspInstalled = true;
@@ -107,7 +109,7 @@
 
   async function getTranscript(wanted) {
     const videoId = currentVideoId();
-    if (!videoId) throw new Error('Öffne zuerst ein YouTube-Video oder einen Short.');
+    if (!videoId) throw new Error('openVideo');
     let player = findPlayer(videoId);
     // Right after a page load or a swipe the player may still be switching videos.
     const ready = p => p && p.getPlayerResponse?.()?.videoDetails?.videoId === videoId;
@@ -116,9 +118,9 @@
       player = findPlayer(videoId);
     }
     // Never fall back to a player that still shows the previous video.
-    if (!ready(player)) throw new Error('Der YouTube-Player ist noch nicht bereit. Bitte kurz warten und erneut versuchen.');
+    if (!ready(player)) throw new Error('playerNotReady');
     const { tracks, original } = captionInfo(player);
-    if (!tracks.length) throw new Error('Dieses Video hat keine Untertitel – daher gibt es kein Transkript.');
+    if (!tracks.length) throw new Error('noCaptions');
     const track = (wanted && tracks.find(t => t.languageCode === wanted.languageCode && t.kind === (wanted.kind || ''))) || pickDefault(tracks, original);
 
     let data = findCaptured(videoId, track);
@@ -138,10 +140,10 @@
         else player.unloadModule?.('captions');
       } catch (_) {}
     }
-    if (!data) throw new Error('YouTube hat die Untertitel nicht geladen. Starte das Video kurz und versuche es erneut.');
+    if (!data) throw new Error('captionsNotLoaded');
 
     const segments = toSegments(data);
-    if (!segments.length) throw new Error('Die Untertitel dieses Videos sind leer.');
+    if (!segments.length) throw new Error('captionsEmpty');
     const vd = player.getVideoData();
     return { videoId, title: vd?.title || document.title.replace(/ - YouTube$/, ''), track, tracks, segments };
   }

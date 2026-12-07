@@ -3,6 +3,9 @@
   if (window.__ytspUi) return;
   window.__ytspUi = true;
 
+  // ---------- texts (from _locales/<lang>/messages.json, follows the browser language) ----------
+  const tr = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+
   // ---------- messaging with page.js ----------
   let reqId = 0;
   const pending = new Map();
@@ -11,7 +14,8 @@
     const p = pending.get(e.data.id);
     if (!p) return;
     pending.delete(e.data.id);
-    e.data.ok ? p.resolve(e.data.result) : p.reject(new Error(e.data.error));
+    // page.js sends error codes; unknown errors are shown as they are.
+    e.data.ok ? p.resolve(e.data.result) : p.reject(new Error(chrome.i18n.getMessage('err_' + e.data.error) || e.data.error));
   });
   function request(track) {
     const id = ++reqId;
@@ -19,7 +23,7 @@
       pending.set(id, { resolve, reject });
       window.postMessage({ __ytsp: 'request', id, track }, location.origin);
       // page.js may wait up to ~19 s (player 8 s + captions 5 s + 6 s): give it room.
-      setTimeout(() => { if (pending.delete(id)) reject(new Error('Keine Antwort von der Seite. Bitte Seite neu laden.')); }, 25000);
+      setTimeout(() => { if (pending.delete(id)) reject(new Error(tr('noResponse'))); }, 25000);
     });
   }
 
@@ -153,18 +157,18 @@
   const root = host.attachShadow({ mode: 'open' });
   root.append(
     h('style', { text: css }),
-    h('button', { class: 'fab', hidden: true, title: 'Transkript ein-/ausblenden' }, logo(22), h('span', { text: 'Transkript' })),
-    h('section', { class: 'panel', hidden: true, role: 'dialog', 'aria-label': 'Transkript' },
+    h('button', { class: 'fab', hidden: true, title: tr('toggleTitle') }, logo(22), h('span', { text: tr('transcript') })),
+    h('section', { class: 'panel', hidden: true, role: 'dialog', 'aria-label': tr('transcript') },
       h('header', {},
         logo(24),
-        h('div', { class: 'head' }, h('h2', { class: 'title', text: 'Transkript' }), h('div', { class: 'meta', 'aria-live': 'polite' })),
-        h('button', { class: 'icon copy', title: 'In die Zwischenablage kopieren', 'aria-label': 'In die Zwischenablage kopieren' }, clipboardIcon()),
-        h('button', { class: 'icon x', title: 'Einklappen', 'aria-label': 'Einklappen' }, closeIcon())),
+        h('div', { class: 'head' }, h('h2', { class: 'title', text: tr('transcript') }), h('div', { class: 'meta', 'aria-live': 'polite' })),
+        h('button', { class: 'icon copy', title: tr('copy'), 'aria-label': tr('copy') }, clipboardIcon()),
+        h('button', { class: 'icon x', title: tr('collapse'), 'aria-label': tr('collapse') }, closeIcon())),
       h('div', { class: 'toolbar' },
-        h('select', { 'aria-label': 'Sprache' }),
-        h('label', { class: 'switch' }, h('input', { type: 'checkbox', class: 'ts' }), h('span', { class: 'track' }), h('span', { text: 'Zeitstempel' }))),
+        h('select', { 'aria-label': tr('language') }),
+        h('label', { class: 'switch' }, h('input', { type: 'checkbox', class: 'ts' }), h('span', { class: 'track' }), h('span', { text: tr('timestamps') }))),
       h('div', { class: 'list', role: 'list' }),
-      h('footer', {}, h('button', { class: 'save' }, downloadIcon(), h('span', { text: 'Als TXT speichern' })))));
+      h('footer', {}, h('button', { class: 'save' }, downloadIcon(), h('span', { text: tr('saveTxt') })))));
 
   const $ = s => root.querySelector(s);
   const fab = $('.fab'), panel = $('.panel'), title = $('.title'), meta = $('.meta'), select = $('select'), ts = $('.ts');
@@ -202,7 +206,7 @@
     list.classList.toggle('plain', !ts.checked);
     rows = last.segments.map(s => {
       const row = h('div', { class: 'seg', role: 'listitem' },
-        h('button', { class: 'time', title: 'Zu dieser Stelle springen', text: fmtTime(s.t) }),
+        h('button', { class: 'time', title: tr('jumpHere'), text: fmtTime(s.t) }),
         h('span', { class: 'text', text: s.text + (ts.checked ? '' : ' ') }));
       row.firstChild.addEventListener('click', () => seek(s.t));
       return row;
@@ -250,23 +254,23 @@
   let loadSeq = 0;
   async function load(track) {
     const seq = ++loadSeq; // fast swipes: only the newest request may update the panel
-    last = null; rows = []; setBusy(true); setMeta('Transkript wird geladen …'); showLoading();
+    last = null; rows = []; setBusy(true); setMeta(tr('loading')); showLoading();
     try {
       const result = await request(track);
       if (seq !== loadSeq) return;
       last = result;
-      title.textContent = last.title || 'Transkript';
+      title.textContent = last.title || tr('transcript');
       title.title = last.title || '';
       select.replaceChildren(...last.tracks.map((t, i) => {
-        const o = h('option', { value: String(i), text: t.name + (t.kind === 'asr' && !/automatisch|auto/i.test(t.name) ? ' (automatisch)' : '') });
+        const o = h('option', { value: String(i), text: t.name + (t.kind === 'asr' && !/auto/i.test(t.name) ? ` (${tr('autoGenerated')})` : '') });
         if (t.languageCode === last.track.languageCode && t.kind === last.track.kind) o.selected = true;
         return o;
       }));
-      setMeta(`${last.segments.length} Abschnitte · ${last.track.name}`);
+      setMeta(tr('segments', last.segments.length, last.track.name));
       renderList();
     } catch (e) {
       if (seq !== loadSeq) return;
-      setMeta('Kein Transkript', true);
+      setMeta(tr('noTranscript'), true);
       showEmpty(e.message, true);
     }
     setBusy(false);
@@ -289,22 +293,22 @@
     catch (_) {
       const tmp = h('textarea'); tmp.value = text; root.appendChild(tmp); tmp.select(); document.execCommand('copy'); tmp.remove();
     }
-    copyBtn.replaceChildren(checkIcon()); copyBtn.classList.add('done'); copyBtn.title = 'Kopiert';
+    copyBtn.replaceChildren(checkIcon()); copyBtn.classList.add('done'); copyBtn.title = tr('copied');
     clearTimeout(copyTimer);
     copyTimer = setTimeout(() => {
-      copyBtn.replaceChildren(clipboardIcon()); copyBtn.classList.remove('done'); copyBtn.title = 'In die Zwischenablage kopieren';
+      copyBtn.replaceChildren(clipboardIcon()); copyBtn.classList.remove('done'); copyBtn.title = tr('copy');
     }, 1500);
   });
 
   saveBtn.addEventListener('click', () => {
     if (!last) return;
-    const name = (last.title || 'transkript').replace(/[\\/:*?"<>|#]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 80) || 'transkript';
-    const head = `${last.title}\nhttps://www.youtube.com/watch?v=${last.videoId}\nSprache: ${last.track.name}\n\n`;
+    const name = (last.title || '').replace(/[\\/:*?"<>|#]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 80) || tr('fileName');
+    const head = `${last.title}\nhttps://www.youtube.com/watch?v=${last.videoId}\n${tr('language')}: ${last.track.name}\n\n`;
     const url = URL.createObjectURL(new Blob([head + asText() + '\n'], { type: 'text/plain;charset=utf-8' }));
     const a = h('a', { href: url, download: `${name} (${last.videoId}).txt` });
     root.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setMeta('TXT gespeichert ✓');
+    setMeta(tr('saved'));
   });
 
   // ---------- navigation ----------

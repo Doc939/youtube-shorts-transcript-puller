@@ -9,6 +9,7 @@ Zeigt das Transkript eines YouTube Shorts (oder normalen Videos) mit einem Klick
 - **Kopier-Symbol** oben im Kopf (mit Häkchen als Bestätigung) und **Als TXT speichern** (mit Titel, Link und Sprache im Dateikopf). Beides übernimmt die Zeitstempel-Einstellung.
 - Wechselst du zum nächsten Short, lädt das offene Panel automatisch das neue Transkript.
 - Hell/Dunkel folgt dem YouTube-Design.
+- Oberfläche auf **Deutsch oder Englisch**, je nach Browsersprache (Texte in `_locales/`).
 
 ## Installieren (ohne Chrome Web Store)
 1. `chrome://extensions` öffnen → oben rechts **Entwicklermodus** einschalten.
@@ -29,6 +30,6 @@ Warum keine Web-API: YouTube blockiert Transkript-Abrufe von Server-IPs (z. B. V
 
 ## Für den Chrome Web Store packen
 ```powershell
-Compress-Archive -Path extension\manifest.json, extension\src, extension\icons -DestinationPath shorts-transcript-puller.zip -Force
+Compress-Archive -Path extension\manifest.json, extension\_locales, extension\src, extension\icons -DestinationPath shorts-transcript-puller.zip -Force
 ```
 Icons neu erzeugen: `node extension/tools/make-icons.cjs`. Datenschutzhinweis: [PRIVACY.md](PRIVACY.md).
