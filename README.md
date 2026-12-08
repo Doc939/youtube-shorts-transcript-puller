@@ -23,6 +23,18 @@ Short you are watching, follows you as you swipe, and lets you copy it or save i
 - **From source:** open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked* and pick the
   [`extension/`](extension/) folder. Reload YouTube tabs that were already open.
 
+## Troubleshooting
+| Message or problem | What to do |
+|---|---|
+| No panel or button after installing | Reload YouTube tabs that were already open before the install. |
+| "Open a YouTube video or a Short first." | The toolbar icon only works on a video or Short page. |
+| "The YouTube player is not ready yet." | Wait until the video plays, then try again. |
+| "This video has no captions, so there is no transcript." | Nothing to fix: the video has no captions at all. |
+| "YouTube did not load the captions." | Play the video for a second, then try again. |
+| "The captions of this video are empty." | Pick another language in the dropdown, if there is one. |
+
+Still stuck? [Open an issue](../../issues) with the video link and your Chrome version.
+
 ## How it works
 
 ```mermaid
