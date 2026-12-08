@@ -19,7 +19,7 @@ Short you are watching, follows you as you swipe, and lets you copy it or save i
 | ![Switching to German captions](store/screenshots/en/2-languages.png) | ![Plain text mode](store/screenshots/en/3-copy-txt.png) | ![Panel on a regular video](store/screenshots/en/4-regular-video.png) |
 
 ## Install
-- **Chrome Web Store:** coming soon.
+- **Chrome Web Store:** [Add to Chrome](https://chromewebstore.google.com/detail/shorts-transcript-puller/dfnjdkemndhapofljjlpokbacgdgljla).
 - **From source:** open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked* and pick the
   [`extension/`](extension/) folder. Reload YouTube tabs that were already open.
 
