@@ -33,7 +33,7 @@ Short you are watching, follows you as you swipe, and lets you copy it or save i
 | "YouTube did not load the captions." | Play the video for a second, then try again. |
 | "The captions of this video are empty." | Pick another language in the dropdown, if there is one. |
 
-Still stuck? [Open an issue](../../issues) with the video link and your Chrome version.
+Still stuck? [Open an issue](https://github.com/Doc939/youtube-shorts-transcript-puller/issues) with the video link and your Chrome version.
 
 ## How it works
 
